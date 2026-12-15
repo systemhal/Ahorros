@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#18181b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Casita Ahorro" />
+  <title>Casita de Ahorro — Sistema de Metas</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop no-print" hidden></div>
+    <!-- Sidebar / Navigation -->
+    <aside class="sidebar no-print">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15L16 5l12 10" />
+            <path d="M7 13v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V13" />
+            <circle cx="16" cy="19" r="3" />
+          </svg>
+        </div>
+        <div>
+          <h1>Casita de Ahorro</h1>
+          <p class="brand-sub">Tu alcancía visual</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-header">
+          <span>Mis Metas</span>
+          <button id="btn-new-goal" class="btn-icon-sm" title="Crear nueva meta" aria-label="Crear nueva meta">+ Nueva</button>
+        </div>
+        <div id="goals-list" class="goals-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="backup-card">
+          <p class="backup-title">Respaldo de datos</p>
+          <p class="backup-desc">Tu progreso se guarda automáticamente en este navegador.</p>
+          <div class="backup-actions">
+            <button id="btn-export" class="btn btn-secondary btn-sm">Exportar JSON</button>
+            <button id="btn-import" class="btn btn-secondary btn-sm">Importar JSON</button>
+            <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Mobile Bar & Actions -->
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button id="btn-toggle-sidebar" class="btn-icon-menu" aria-label="Mostrar menú">☰</button>
+          <div>
+            <h2 id="topbar-goal-name">Cargando...</h2>
+            <p id="topbar-goal-objective" class="topbar-sub"></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-edit-goal" class="btn btn-secondary">Editar meta</button>
+          <button id="btn-print" class="btn btn-secondary">Imprimir</button>
+          <button id="btn-new-goal-top" class="btn btn-primary">+ Nueva meta</button>
+        </div>
+      </header>
+
+      <!-- Stats Row -->
+      <section class="stats-grid no-print" aria-label="Resumen de progreso">
+        <div class="stat-card stat-saved">
+          <span class="stat-label">Ahorrado</span>
+          <strong id="stat-saved" class="stat-value">S/ 0</strong>
+          <span id="stat-saved-sub" class="stat-sub">0 casillas marcadas</span>
+        </div>
+        <div class="stat-card stat-remaining">
+          <span class="stat-label">Falta por juntar</span>
+          <strong id="stat-remaining" class="stat-value">S/ 0</strong>
+          <span id="stat-remaining-sub" class="stat-sub">0 casillas pendientes</span>
+        </div>
+        <div class="stat-card stat-progress">
+          <div class="stat-progress-header">
+            <span class="stat-label">Progreso total</span>
+            <strong id="stat-percent" class="stat-percent">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="stat-goal-total" class="stat-sub">Meta: S/ 0</span>
+        </div>
+      </section>
+
+      <!-- Workspace Grid: House Chart + Right Panel -->
+      <div class="workspace-grid">
+        <!-- Interactive House Chart -->
+        <section class="house-wrapper" aria-label="Tablero de la casita de ahorro">
+          <!-- Smart Quick Finder -->
+          <div class="quick-finder no-print">
+            <div class="quick-finder-input-group">
+              <label for="quick-amount-input">¿Cuánto vas a ahorrar hoy?</label>
+              <div class="quick-input-row">
+                <input
+                  type="number"
+                  id="quick-amount-input"
+                  placeholder="Ej. 250"
+                  min="1"
+                  step="any"
+                />
+                <button id="btn-find-cells" class="btn btn-primary btn-sm">Buscar casillas</button>
+                <button id="btn-clear-highlight" class="btn btn-ghost btn-sm" hidden>Limpiar</button>
+              </div>
+            </div>
+            <div id="quick-finder-result" class="quick-finder-result" hidden></div>
+          </div>
+
+          <!-- The House Frame -->
+          <div id="house-card" class="house-card theme-classic">
+            <!-- SVG Roof -->
+            <div class="house-roof-wrap">
+              <svg class="house-roof-svg" viewBox="0 0 600 185" preserveAspectRatio="none" aria-hidden="true">
+                <!-- White fill inside roof -->
+                <polygon points="300,14 574,185 26,185" fill="#ffffff" />
+                <!-- Thick roof outline with eaves -->
+                <polyline
+                  points="8,185 300,12 592,185"
+                  fill="none"
+                  stroke="var(--house-stroke)"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <!-- Side vertical wall start -->
+                <line x1="28" y1="173" x2="28" y2="185" stroke="var(--house-stroke)" stroke-width="10" />
+                <line x1="572" y1="173" x2="572" y2="185" stroke="var(--house-stroke)" stroke-width="10" />
+              </svg>
+
+              <div class="house-header-content">
+                <div id="house-illustration" class="house-illustration" aria-hidden="true"></div>
+                <div class="house-title-block">
+                  <div id="house-name" class="house-name">Meylin</div>
+                  <div id="house-objective" class="house-objective">OBJETIVO: CON LA BENDICIÓN DE DIOS</div>
+                  <div id="house-total" class="house-total">TOTAL: 15.000 SOLES</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- House Body with Grid -->
+            <div class="house-body">
+              <div class="grid-toolbar no-print">
+                <span class="grid-hint">Haz clic en cualquier casilla para marcar o desmarcar tu ahorro</span>
+                <div class="grid-filter-pills">
+                  <button class="filter-pill active" data-filter="all">Todas</button>
+                  <button class="filter-pill" data-filter="pending">Pendientes</button>
+                  <button class="filter-pill" data-filter="checked">Marcadas</button>
+                </div>
+              </div>
+              <div id="savings-grid" class="savings-grid" role="grid"></div>
+              <div class="house-footer-print">
+                <span id="house-footer-summary"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Panel: History & Summary by Denomination -->
+        <aside class="side-panel no-print">
+          <!-- Breakdown by amount -->
+          <div class="panel-card">
+            <h3>Resumen por monto</h3>
+            <div id="denomination-summary" class="denom-list"></div>
+          </div>
+
+          <!-- Deposit History -->
+          <div class="panel-card history-card">
+            <div class="panel-card-header">
+              <h3>Historial de ahorros</h3>
+              <span id="history-count" class="badge">0</span>
+            </div>
+            <div id="history-list" class="history-list">
+              <p class="empty-state">Aún no has marcado ninguna casilla. ¡Empieza hoy haciendo clic en un monto!</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Create / Edit Goal -->
+  <div id="goal-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Nueva meta de ahorro</h3>
+        <button id="btn-close-modal" class="btn-icon-close" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="goal-form" class="modal-body">
+        <input type="hidden" id="form-goal-id" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-name">Nombre en la casita</label>
+            <input type="text" id="form-name" required maxlength="32" placeholder="Ej. Meylin, Mi Casa, Viaje..." />
+          </div>
+          <div class="form-group">
+            <label for="form-currency-preset">Moneda</label>
+            <select id="form-currency-preset">
+              <option value="S/|SOLES">Soles (S/)</option>
+              <option value="$|DÓLARES">Dólares ($)</option>
+              <option value="$|PESOS">Pesos ($)</option>
+              <option value="€|EUROS">Euros (€)</option>
+              <option value="CUSTOM">Otra moneda...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="custom-currency-row" class="form-row" hidden>
+          <div class="form-group">
+            <label for="form-currency-symbol">Símbolo</label>
+            <input type="text" id="form-currency-symbol" maxlength="6" placeholder="Ej. Q, Bs, €" />
+          </div>
+          <div class="form-group">
+            <label for="form-currency-label">Nombre en plural</label>
+            <input type="text" id="form-currency-label" maxlength="18" placeholder="Ej. QUETZALES" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="form-objective">Objetivo / frase motivacional</label>
+          <input type="text" id="form-objective" maxlength="70" placeholder="Ej. CON LA BENDICIÓN DE DIOS" />
+        </div>
+
+        <div id="grid-config-section">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="form-target">Monto total de la meta</label>
+              <input type="number" id="form-target" required min="10" max="10000000" step="1" value="15000" />
+            </div>
+            <div class="form-group">
+              <label for="form-denom-preset">Valores de las casillas</label>
+              <select id="form-denom-preset">
+                <option value="50,100,150,200,250,300">Estándar (50 a 300)</option>
+                <option value="20,50,100,150,200">Moderado (20 a 200)</option>
+                <option value="10,20,30,50,100">Pequeños (10 a 100)</option>
+                <option value="5,10,15,20,25,50">Microahorro (5 a 50)</option>
+                <option value="CUSTOM">Personalizados...</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="custom-denoms-group" class="form-group" hidden>
+            <label for="form-custom-denoms">Montos permitidos (separados por coma)</label>
+            <input type="text" id="form-custom-denoms" placeholder="Ej. 30, 50, 100, 150, 200, 250, 300" />
+          </div>
+
+          <div class="preview-box" id="generator-preview">
+            <div>
+              <strong>Vista previa de la cuadrícula:</strong>
+              <span id="preview-text">Se generarán casillas que suman exactamente el total.</span>
+            </div>
+            <button type="button" id="btn-regenerate-preview" class="btn btn-secondary btn-sm">Mezclar</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ilustración de la casita</label>
+            <div id="illustration-picker" class="picker-grid"></div>
+          </div>
+          <div class="form-group">
+            <label>Tema de color</label>
+            <div id="theme-picker" class="theme-picker"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-goal" class="btn btn-danger" hidden>Eliminar meta</button>
+          <div class="modal-footer-right">
+            <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar meta</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Optional Note when Marking Cell -->
+  <div id="note-modal" class="modal-backdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+      <div class="modal-header">
+        <h3 id="note-modal-title">Registrar ahorro</h3>
+        <button id="btn-close-note" class="btn-icon-close" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="note-form" class="modal-body">
+        <p id="note-modal-desc" class="note-desc"></p>
+        <div class="form-group">
+          <label for="note-input">Nota opcional (ej. "Sueldo", "Venta", "Efectivo")</label>
+          <input type="text" id="note-input" maxlength="80" placeholder="Opcional..." />
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-note" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Marcar ahorrado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas no-print"></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>
